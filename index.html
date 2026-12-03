@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="KaliteX Ekip">
+  <meta name="description" content="Kalite kontrolde size yazılan uygunsuzluklar">
+  <title>KaliteX Ekip</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap">
+  <style>
+    :root {
+      --kirmizi: #dc2626; --kirmizi-koyu: #b91c1c; --kirmizi-acik: #fee2e2;
+      --lacivert: #0f172a; --lacivert2: #1e293b;
+      --gri: #64748b; --gri-acik: #e2e8f0; --zemin: #f1f5f9; --kart: #ffffff; --yazi: #0f172a;
+      --yesil: #16a34a; --yesil-koyu: #15803d; --yesil-acik: #dcfce7;
+      --mavi: #2563eb; --mavi-acik: #dbeafe; --turuncu: #b45309; --turuncu-acik: #fef3c7;
+      --golge: 0 1px 2px rgba(15,23,42,.06), 0 4px 14px rgba(15,23,42,.06);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; background: var(--zemin); color: var(--yazi); }
+    body { font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 16px; min-height: 100vh; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    /* Üst çubuk */
+    .ust { position: sticky; top: 0; z-index: 20; background: var(--lacivert); color: #fff;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px; display: flex; align-items: center; gap: 8px; }
+    .marka { display: flex; flex-direction: column; line-height: 1.05; min-width: 0; }
+    .marka b { font-size: 10.5px; letter-spacing: .2em; color: #fca5a5; font-weight: 800; }
+    .marka span { font-size: 18px; font-weight: 800; white-space: nowrap; }
+    .ust .bos { flex: 1; }
+    .ust-btn { background: rgba(255,255,255,.1); color: #fff; border: 0; border-radius: 10px; height: 38px; min-width: 38px;
+      padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: 14px; }
+    .ust-btn:active { background: rgba(255,255,255,.2); }
+    .ust-btn svg { width: 18px; height: 18px; }
+    .ust-btn.donuyor svg { animation: don 1s linear infinite; }
+    .ust-ad { max-width: 38vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @keyframes don { to { transform: rotate(360deg); } }
+
+    main { max-width: 760px; margin: 0 auto; padding: 14px 14px calc(40px + env(safe-area-inset-bottom)); }
+    .serit { border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; display: flex; gap: 8px; align-items: flex-start; }
+    .serit.uyari { background: var(--turuncu-acik); color: #78350f; }
+    .serit.bilgi { background: var(--mavi-acik); color: #1e3a8a; }
+    .serit.hata { background: #fef2f2; color: #991b1b; }
+
+    h1.baslik { font-size: 24px; font-weight: 800; margin: 4px 0 2px; }
+    .altbaslik { color: var(--gri); font-size: 14px; margin: 0 0 6px; }
+
+    /* Sekmeler */
+    .sekmeler { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 4px; background: var(--gri-acik); padding: 4px;
+      border-radius: 14px; margin: 12px 0; position: sticky; top: calc(58px + env(safe-area-inset-top)); z-index: 10; }
+    .sekme { border: 0; background: transparent; border-radius: 10px; padding: 7px 2px; font-weight: 700; color: #475569;
+      font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+    .sekme b { font-size: 20px; line-height: 1.1; }
+    .sekme span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .sekme.on { background: #fff; color: var(--yazi); box-shadow: var(--golge); }
+    .sekme.on.k-acik b { color: var(--kirmizi); }
+    .sekme.on.k-duz b { color: var(--yesil); }
+    .sekme.on.k-gid b { color: var(--gri); }
+    .sekme.duz-sekme { flex-direction: row; justify-content: center; font-size: 14px; padding: 10px 2px; }
+
+    /* Kartlar */
+    .kart { background: var(--kart); border-radius: 16px; box-shadow: var(--golge); margin-bottom: 12px; overflow: hidden; }
+    .kart-ust { padding: 12px 14px 10px; border-bottom: 1px solid var(--gri-acik); display: flex; gap: 10px; align-items: flex-start; }
+    .kart-ust .metin { flex: 1; min-width: 0; }
+    .kart-ust h3 { margin: 0; font-size: 16px; font-weight: 800; word-break: break-word; }
+    .kart-ust .alt { color: var(--gri); font-size: 13px; margin-top: 2px; }
+    .madde { padding: 12px 14px; border-top: 1px solid #f1f5f9; }
+    .kart-ust + .madde { border-top: 0; }
+    .madde.yeni { background: linear-gradient(90deg, #fff1f2 0, #fff 60%); }
+    .madde-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .kod { font-size: 12.5px; font-weight: 700; color: var(--kirmizi); letter-spacing: .02em; }
+    .madde .ad { font-weight: 700; font-size: 15px; margin: 4px 0 6px; line-height: 1.3; }
+    .etiket { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .etiket.k { background: var(--kirmizi-acik); color: var(--kirmizi-koyu); }
+    .etiket.m { background: var(--mavi-acik); color: #1d4ed8; }
+    .etiket.yeni { background: var(--kirmizi); color: #fff; }
+    .etiket.gri { background: var(--gri-acik); color: #334155; }
+    .etiket.yesil { background: var(--yesil-acik); color: #166534; }
+    .etiket.turuncu { background: var(--turuncu-acik); color: #92400e; }
+    .etiket.kirmizi { background: var(--kirmizi-acik); color: #991b1b; }
+    .not { background: #f8fafc; border-radius: 10px; padding: 8px 10px; font-size: 14px; color: #334155; margin: 6px 0; white-space: pre-wrap; word-break: break-word; }
+    .not small { display: block; font-size: 11px; font-weight: 700; color: var(--gri); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+    .kutu { border-radius: 10px; padding: 9px 11px; font-size: 14px; margin: 8px 0; word-break: break-word; }
+    .kutu small { display: block; opacity: .75; font-size: 12px; margin-top: 2px; }
+    .kutu .icnot { margin-top: 4px; white-space: pre-wrap; }
+    .kutu.red { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .kutu.duz { background: var(--yesil-acik); color: #14532d; }
+    .kutu.gid { background: #f1f5f9; color: #334155; }
+    .bag { background: none; border: 0; padding: 0; color: inherit; font-weight: 700; text-decoration: underline; margin-top: 4px; }
+    .satir-btn { display: flex; gap: 8px; margin-top: 8px; }
+    .satir-btn > * { flex: 1; }
+
+    .btn { border: 0; border-radius: 12px; min-height: 46px; padding: 0 16px; font-weight: 700; font-size: 15px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn:disabled { opacity: .55; }
+    .btn.yesil { background: var(--yesil); color: #fff; }
+    .btn.yesil:active { background: var(--yesil-koyu); }
+    .btn.koyu { background: var(--lacivert); color: #fff; }
+    .btn.ikincil { background: #fff; color: var(--yazi); border: 1.5px solid #cbd5e1; }
+    .btn.tehlike { background: #fff; color: var(--kirmizi-koyu); border: 1.5px solid #fca5a5; }
+    .btn.tam { width: 100%; }
+    .btn.kucuk { min-height: 38px; font-size: 14px; padding: 0 12px; border-radius: 10px; }
+    .ipucu { color: var(--gri); font-size: 12.5px; margin-top: 6px; }
+    .bos-durum { text-align: center; color: var(--gri); padding: 36px 12px; }
+    .bos-durum .ikon { font-size: 40px; }
+    .bos-durum b { display: block; color: var(--yazi); font-size: 17px; margin: 6px 0 2px; }
+
+    /* Yönetici: kişi listesi */
+    .kisi { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-top: 1px solid #f1f5f9; background: #fff;
+      width: 100%; text-align: left; border-left: 0; border-right: 0; border-bottom: 0; }
+    .kisi:first-child { border-top: 0; }
+    .kisi .metin { flex: 1; min-width: 0; }
+    .kisi .ad { font-weight: 800; font-size: 15.5px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .kisi .sayilar { font-size: 13px; color: var(--gri); margin-top: 2px; }
+    .kisi .sayilar b { color: var(--yazi); }
+    .kisi .sayilar b.kir { color: var(--kirmizi); }
+    .kisi .ok { color: #94a3b8; font-size: 22px; }
+    .ozet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+    .ozet div { background: #fff; border-radius: 14px; padding: 10px 12px; box-shadow: var(--golge); }
+    .ozet b { display: block; font-size: 24px; font-weight: 800; line-height: 1.1; }
+    .ozet span { font-size: 12.5px; color: var(--gri); font-weight: 600; }
+    .geri { background: none; border: 0; color: var(--mavi); font-weight: 700; padding: 4px 0; margin-bottom: 4px; font-size: 15px; }
+    .kisi-ust { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 4px; }
+    .alan { display: block; margin: 10px 0; }
+    .alan > span { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .alan input[type=date], .alan input[type=text], .alan textarea, .alan input[type=tel] { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; background: #fff; font-size: 16px; }
+    .alan textarea { min-height: 84px; resize: vertical; }
+    .secim { display: flex; gap: 8px; align-items: center; font-size: 15px; margin: 8px 0; }
+    .secim input { width: 20px; height: 20px; }
+
+    /* Giriş */
+    .giris { max-width: 420px; margin: 0 auto; padding-top: 6px; }
+    .giris .logo { display: flex; align-items: center; gap: 12px; margin: 8px 0 18px; }
+    .giris .logo img { width: 56px; height: 56px; border-radius: 14px; }
+    .giris .logo b { display: block; font-size: 22px; font-weight: 800; }
+    .giris .logo span { color: var(--gri); font-size: 14px; }
+    .adlar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ad-btn { background: #fff; border: 1.5px solid var(--gri-acik); border-radius: 14px; padding: 14px 10px; font-weight: 700; font-size: 15px;
+      text-align: center; box-shadow: var(--golge); word-break: break-word; }
+    .ad-btn:active { border-color: var(--lacivert); }
+    .pin-ad { text-align: center; font-size: 20px; font-weight: 800; margin-top: 8px; }
+    .pin-noktalar { display: flex; gap: 16px; justify-content: center; margin: 18px 0 10px; }
+    .pin-noktalar i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #94a3b8; }
+    .pin-noktalar i.dolu { background: var(--lacivert); border-color: var(--lacivert); }
+    .pin-noktalar.salla { animation: salla .35s; }
+    @keyframes salla { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+    .pin-mesaj { text-align: center; min-height: 22px; font-size: 14px; color: var(--kirmizi-koyu); font-weight: 600; margin-bottom: 8px; }
+    .tuslar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 320px; margin: 0 auto; }
+    .tus { height: 62px; border-radius: 16px; border: 0; background: #fff; font-size: 26px; font-weight: 700; box-shadow: var(--golge); }
+    .tus:active { background: #e2e8f0; }
+    .tus.yazi { font-size: 15px; color: var(--gri); background: transparent; box-shadow: none; }
+    .yonetici-bag { display: block; margin: 28px auto 0; background: none; border: 0; color: var(--gri); font-size: 14px; text-decoration: underline; }
+
+    /* Alt pencere */
+    .perde { position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+    .pencere { background: #fff; width: 100%; max-width: 560px; border-radius: 20px 20px 0 0; padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+      max-height: 92vh; overflow: auto; }
+    .pencere h2 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
+    .pencere .alt { color: var(--gri); font-size: 14px; margin-bottom: 6px; word-break: break-word; }
+    .foto-onizle { position: relative; display: inline-block; margin-top: 8px; }
+    .foto-onizle img { max-width: 160px; max-height: 160px; border-radius: 10px; display: block; }
+    .foto-onizle button { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--lacivert); color: #fff; }
+    .pin-buyuk { font-size: 40px; font-weight: 800; letter-spacing: .3em; text-align: center; margin: 12px 0; }
+    .tam-foto { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .tam-foto img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+    @media (min-width: 700px) { .perde { align-items: center; } .pencere { border-radius: 20px; } }
+
+    #toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); opacity: 0;
+      background: var(--lacivert); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14.5px; font-weight: 600; z-index: 70;
+      transition: opacity .2s, transform .2s; max-width: min(92vw, 480px); text-align: center; pointer-events: none; }
+    #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .yukleniyor { text-align: center; color: var(--gri); padding: 60px 12px; }
+  </style>
+</head>
+<body>
+  <header class="ust" id="ust"></header>
+  <main id="sayfa"><div class="yukleniyor">Yükleniyor…</div></main>
+  <div id="pencere-kok"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  'use strict';
+  // ═══════════════════════════════════════════════════════════════════════════
+  // KaliteX Ekip — kalite kontrolde HAYIR çıkan maddeler, makineyi yapan kişinin sayfasına düşer.
+  //
+  // KaliteX'ten BAĞIMSIZ ayrı bir uygulamadır; KaliteX'in koduna, tablolarına ve telefondaki kayıtlarına
+  // dokunmaz. KaliteX'ten yalnızca OKUR:
+  //   • kf_forms (formlar), kx_ayarlar 'sorumluluk' ve 'personel' satırları (Supabase)
+  //   • /KaliteX/kalite.html → KX-SORUMLU işaretleri arasındaki hata sorumluluğu listesi, model → seri
+  //     eşleşmesi ve varsayılan personel listesi. Böylece "hata kime yazılır" kuralı KaliteX'in personel
+  //     raporuyla (kxFormSorumlu) birebir aynı kalır; KaliteX'te kural değişince burası da kendiliğinden uyar.
+  // Kendi verisi Supabase'de "ekip_" tablolarında (supabase-ekip.sql), telefonda "kxe_" kayıtlarında durur.
+  // ═══════════════════════════════════════════════════════════════════════════
+  const EKIP_SURUM = 'kalitex-ekip-v1'; // sw.js içindeki CACHE ile AYNI olmalı
+  const SB_URL = 'https://rhrhueocmcjtntkyyack.supabase.co';
+  const SB_KEY = 'sb_publishable_T0ZpujhmI_kBuuT4M6U1Gw_BCdweMf-'; // KaliteX'teki herkese açık (publishable) anahtarın aynısı
+  const KALITEX_HTML = '/KaliteX/kalite.html';
+  const KURAL_YENILE_MS = 6 * 3600 * 1000;
+  const LS = {
+    oturum: 'kxe_oturum', yonetici: 'kxe_yonetici', kurallar: 'kxe_kurallar', kxAyar: 'kxe_kx_ayar',
+    ekipAyar: 'kxe_ekip_ayar', duz: 'kxe_duzeltmeler', gorulen: 'kxe_gorulen_'
+  };
+
+  // ── Küçük yardımcılar ──
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function lsJson(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function lsYaz(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* dolu */ } }
+  let _toastZ = null;
+  function toast(m, ms) {
+    const t = $('#toast'); t.textContent = m; t.classList.add('on');
+    clearTimeout(_toastZ); _toastZ = setTimeout(() => t.classList.remove('on'), ms || 2600);
+  }
+  const _gunBicim = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' });
+  function trGun(t) { // Türkiye saatiyle 'YYYY-AA-GG'
+    if (!t) return '';
+    const d = new Date(t); if (isNaN(d)) return '';
+    const p = {}; _gunBicim.formatToParts(d).forEach(x => { p[x.type] = x.value; });
+    return p.year + '-' + p.month + '-' + p.day;
+  }
+  const gunYaz = g => g ? g.slice(8, 10) + '.' + g.slice(5, 7) + '.' + g.slice(0, 4) : '—';
+  const tarihYaz = t => gunYaz(trGun(t));
+  function tarihSaat(t) {
+    if (!t) return '';
+    const d = new Date(t); if (isNaN(d)) return '';
+    return d.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  function onceYaz(t) {
+    if (!t) return 'hiç';
+    const g = Math.floor((Date.now() - new Date(t)) / 86400000);
+    return g <= 0 ? 'bugün' : g === 1 ? 'dün' : g + ' gün önce';
+  }
+  const UST = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLocaleUpperCase('tr-TR');
+  // Kişi anahtarı — KaliteX kxKisiAnahtar ile aynı: "Ali Veli" = "ALİ VELİ"; boş ve "Bilinmiyor" kişi sayılmaz
+  function kisiAnahtar(ad) { const b = UST(ad); return b === 'BİLİNMİYOR' ? '' : b; }
+  const ilkAd = ad => String(ad || '').trim().split(/\s+/)[0] || '';
+
+  // ═══ Supabase ═══
+  class SbHata extends Error {
+    constructor(durum, govde) { super(govde || ('HTTP ' + durum)); this.durum = durum; this.govde = govde || ''; }
+  }
+  const agHatasi = e => !(e instanceof SbHata) && e && e.name !== 'AbortError';
+  // Supabase'de supabase-ekip.sql henüz çalıştırılmamış: işlev / tablo yok
+  const kurulumHatasi = e => e instanceof SbHata && (e.durum === 404 || /PGRST202|PGRST205|42P01|42883|does not exist|Could not find/i.test(e.govde));
+  async function sb(yol, o) {
+    o = o || {};
+    const h = { apikey: SB_KEY };
+    if (o.yonetici) {
+      const t = await yoneticiJeton();
+      if (!t) throw new SbHata(401, 'yonetici-oturum');
+      h.Authorization = 'Bearer ' + t;
+    }
+    if (o.govde !== undefined) h['Content-Type'] = 'application/json';
+    const r = await fetch(SB_URL + '/rest/v1/' + yol, {
+      method: o.method || 'GET', headers: h, body: o.govde !== undefined ? JSON.stringify(o.govde) : undefined, cache: 'no-store'
+    });
+    const metin = await r.text();
+    if (!r.ok) throw new SbHata(r.status, metin);
+    return metin ? JSON.parse(metin) : null;
+  }
+  const rpc = (ad, arg, o) => sb('rpc/' + ad, Object.assign({ method: 'POST', govde: arg || {} }, o || {}));
+  // Supabase bir okumada en çok 1000 satır verir: sayfa sayfa hepsini oku (sıra sabit olsun diye 'sira' ile)
+  async function sbHepsi(yol, sira) {
+    const out = [];
+    for (let ofs = 0; ; ofs += 1000) {
+      const p = await sb(yol + '&order=' + sira + '&limit=1000&offset=' + ofs);
+      out.push(...(p || []));
+      if (!p || p.length < 1000) return out;
+    }
+  }
+
+  // ═══ Yönetici girişi (KaliteX düzenleyici hesabı, Google) — KaliteX oturumundan AYRI kendi oturumu ═══
+  let YONETICI = lsJson(LS.yonetici); // { token, refresh_token, email, expires_at }
+  function yoneticiGiris() {
+    const donus = location.origin + location.pathname;
+    location.href = SB_URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(donus);
+  }
+  async function yoneticiDonusu() {
+    if (!location.hash.includes('access_token=')) return;
+    const p = new URLSearchParams(location.hash.slice(1));
+    history.replaceState(null, '', location.pathname);
+    const token = p.get('access_token');
+    if (!token) return;
+    try {
+      const u = await fetch(SB_URL + '/auth/v1/user', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + token } });
+      if (!u.ok) throw new Error('kullanıcı okunamadı');
+      const kul = await u.json();
+      // Yönetici = KaliteX'in düzenleyici denetimi (kx_is_editor); ekip kurulumu yapılmamış olsa da çalışır
+      const r = await fetch(SB_URL + '/rest/v1/rpc/kx_is_editor', {
+        method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}'
+      });
+      const evet = r.ok && (await r.json()) === true;
+      if (!evet) { toast('⛔ ' + (kul.email || 'Bu hesap') + ' yönetici değil', 4500); return; }
+      YONETICI = {
+        token, refresh_token: p.get('refresh_token'), email: kul.email || '',
+        expires_at: Math.floor(Date.now() / 1000) + parseInt(p.get('expires_in') || '3600', 10)
+      };
+      lsYaz(LS.yonetici, YONETICI);
+    } catch (e) { toast('Yönetici girişi tamamlanamadı', 3500); }
+  }
+  async function yoneticiJeton() {
+    if (!YONETICI) return null;
+    if (YONETICI.expires_at > Date.now() / 1000 + 90) return YONETICI.token;
+    if (!YONETICI.refresh_token) return null;
+    try {
+      const r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: YONETICI.refresh_token })
+      });
+      if (!r.ok) { if (r.status === 400 || r.status === 401) yoneticiCikis(true); return null; }
+      const d = await r.json();
+      YONETICI = Object.assign({}, YONETICI, {
+        token: d.access_token, refresh_token: d.refresh_token || YONETICI.refresh_token,
+        expires_at: Math.floor(Date.now() / 1000) + (d.expires_in || 3600)
+      });
+      lsYaz(LS.yonetici, YONETICI);
+      return YONETICI.token;
+    } catch (e) { return YONETICI.expires_at > Date.now() / 1000 ? YONETICI.token : null; }
+  }
+  function yoneticiCikis(sessiz) {
+    YONETICI = null; lsYaz(LS.yonetici, null); D.uyeler = null;
+    if (!sessiz) toast('Yönetici çıkışı yapıldı');
+    MOD = OTURUM ? 'ekip' : 'giris';
+    location.hash = '';
+    ciz();
+  }
+
+  // ═══ Ekip üyesi oturumu (PIN) ═══
+  let OTURUM = lsJson(LS.oturum); // { jeton, anahtar, ad }
+  async function oturumDogrula() {
+    if (!OTURUM) return;
+    try {
+      const b = await rpc('ekip_ben', { p_jeton: OTURUM.jeton });
+      if (!b) { ekipCikis(true); toast('Oturumunuz kapandı. PIN ile tekrar girin.', 4000); }
+      else if (b.ad && b.ad !== OTURUM.ad) { OTURUM.ad = b.ad; lsYaz(LS.oturum, OTURUM); ciz(); }
+    } catch (e) { /* çevrimdışı: kayıtlı oturumla devam */ }
+  }
+  async function ekipCikis(sessiz) {
+    const j = OTURUM && OTURUM.jeton;
+    OTURUM = null; lsYaz(LS.oturum, null);
+    if (j && !sessiz) rpc('ekip_cikis', { p_jeton: j }).catch(() => {});
+    MOD = YONETICI ? 'yonetici' : 'giris';
+    location.hash = '';
+    ciz();
+  }
+
+  // ═══ KaliteX kuralları (yalnızca okunur) ═══
+  // Hata sorumluluğu listesi KaliteX'te iki işaret arasında, makinece okunsun diye duruyor (arşiv işi de böyle okur).
+  // Kod çalıştırılmaz: nesne metni JSON'a çevrilip okunur.
+  function jsNesne(metin) {
+    const json = metin
+      .replace(/\/\/[^\n]*/g, '')
+      .replace(/'/g, '"')
+      .replace(/([{,]\s*)([A-Za-z_ÇĞİÖŞÜçğıöşü][A-Za-z0-9_ÇĞİÖŞÜçğıöşü]*)\s*:/g, '$1"$2":')
+      .replace(/,(\s*[}\]])/g, '$1');
+    return JSON.parse(json);
+  }
+  function kurallariAyikla(html) {
+    const b = html.indexOf('// KX-SORUMLU-BASLA'), s = html.indexOf('// KX-SORUMLU-BITIS');
+    if (b < 0 || s < b) throw new Error('KaliteX sorumluluk listesi bulunamadı');
+    const blok = html.slice(b, s).replace(/\/\/[^\n]*/g, ''); // önce açıklamalar (içlerindeki işaretler okumayı bozmasın)
+    const sor = jsNesne(blok.slice(blok.indexOf('{'), blok.lastIndexOf('}') + 1));
+    if (!Array.isArray(sor.temel) || !sor.ek || typeof sor.ek !== 'object') throw new Error('KaliteX sorumluluk listesi okunamadı');
+    const modeller = {};
+    for (const m of html.matchAll(/\{\s*id:\s*'([^']+)',\s*label:\s*'([^']*)',\s*series:\s*'([^']+)'/g)) modeller[m[1]] = m[3];
+    const seriler = [...new Set(Object.values(modeller).concat('KBN'))];
+    const p = /const KX_AYAR_DEF\s*=\s*\{\s*personel:\s*\{([\s\S]*?)\}/.exec(html);
+    const liste = ad => {
+      const m = p && new RegExp(ad + '\\s*:\\s*\\[([^\\]]*)\\]').exec(p[1]);
+      return m ? [...m[1].matchAll(/'([^']*)'/g)].map(x => x[1]) : [];
+    };
+    if (!Object.keys(modeller).length) throw new Error('KaliteX model listesi okunamadı');
+    return {
+      sorumlu: { temel: sor.temel, ek: sor.ek }, modeller, seriler,
+      personel: { kaynakcilar: liste('kaynakcilar'), montajcilar: liste('montajcilar') }, zaman: Date.now()
+    };
+  }
+  async function kurallariYukle(zorla) {
+    const ob = lsJson(LS.kurallar);
+    if (ob && !zorla && Date.now() - (ob.zaman || 0) < KURAL_YENILE_MS) return ob;
+    try {
+      const r = await fetch(KALITEX_HTML, { cache: 'no-cache' });
+      if (!r.ok) throw new Error('KaliteX okunamadı (' + r.status + ')');
+      const k = kurallariAyikla(await r.text());
+      lsYaz(LS.kurallar, k);
+      return k;
+    } catch (e) {
+      if (ob) return ob;
+      throw e;
+    }
+  }
+
+  // ═══ Formlar: telefonda saklanır, yalnızca değişenler indirilir ═══
+  let _db = null;
+  function idb() {
+    if (_db) return Promise.resolve(_db);
+    return new Promise((res, rej) => {
+      const q = indexedDB.open('kalitex-ekip', 1);
+      q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains('formlar')) q.result.createObjectStore('formlar', { keyPath: 'id' }); };
+      q.onsuccess = () => { _db = q.result; res(_db); };
+      q.onerror = () => rej(q.error);
+    });
+  }
+  async function idbIs(mod, fn) {
+    const db = await idb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction('formlar', mod);
+      let sonuc;
+      const q = fn(tx.objectStore('formlar'));
+      if (q) q.onsuccess = () => { sonuc = q.result; };
+      tx.oncomplete = () => res(sonuc);
+      tx.onerror = () => rej(tx.error);
+      tx.onabort = () => rej(tx.error);
+    });
+  }
+  // KaliteX kfUnpackFormPayload ile aynı: v2 kayıtta data.rows, eski kayıtta data dizisi
+  function formSatirlari(f) {
+    const d = f && f.data;
+    if (d && typeof d === 'object' && !Array.isArray(d) && d._v === 2) return Array.isArray(d.rows) ? d.rows : [];
+    return Array.isArray(d) ? d : [];
+  }
+  async function formlariEsitle() {
+    const liste = await sbHepsi('kf_forms?select=id,updated_at', 'id.asc');
+    const yerel = await idbIs('readonly', st => st.getAll());
+    const yMap = new Map(yerel.map(f => [f.id, f]));
+    const sunucu = new Set(liste.map(x => String(x.id)));
+    const gerek = liste.filter(x => { const y = yMap.get(String(x.id)); return !y || y.updated_at !== x.updated_at; }).map(x => String(x.id));
+    for (let i = 0; i < gerek.length; i += 20) {
+      const parca = gerek.slice(i, i + 20).map(id => '"' + encodeURIComponent(id.replace(/"/g, '')) + '"').join(',');
+      const satirlar = await sb('kf_forms?select=id,name,model_id,model_label,saved_at,updated_at,data&id=in.(' + parca + ')');
+      await idbIs('readwrite', st => {
+        satirlar.forEach(f => st.put({
+          id: String(f.id), name: f.name, model_id: f.model_id, model_label: f.model_label,
+          saved_at: f.saved_at, updated_at: f.updated_at, rows: formSatirlari(f)
+        }));
+      });
+    }
+    const silinen = yerel.filter(f => !sunucu.has(f.id)).map(f => f.id);
+    if (silinen.length) await idbIs('readwrite', st => { silinen.forEach(id => st.delete(id)); });
+    return { indirilen: gerek.length, silinen: silinen.length };
+  }
+
+  // ═══ Hata sorumluluğu — KaliteX kxFormSorumlu / kxHayirMi / kxGiderildi ile birebir aynı mantık ═══
+  function gecmisHayir(r) {
+    return !!r && String(r[7] || '').toUpperCase().trim() === 'T' && String(r[5] || '').split('/').some(p => p.trim().toUpperCase() === 'HAYIR');
+  }
+  function giderildiMi(r) { return !!r && r[6] === 1 && String(r[3] || '').trim().toUpperCase() === 'EVET' && gecmisHayir(r); }
+  function hayirMi(r) { return !!r && r[6] === 1 && (String(r[3] || '').trim().toUpperCase() === 'HAYIR' || giderildiMi(r)); }
+  let _temel = new Set(), _ek = {};
+  function kurallariHazirla() {
+    _temel = new Set(D.kurallar.sorumlu.temel);
+    _ek = Object.fromEntries(Object.entries(D.kurallar.sorumlu.ek || {}).map(([s, l]) => [s, new Set(l)]));
+  }
+  function sorumlu(seri, kod) {
+    const a = D.kxAyar.sorumluluk;
+    const seriler = a && typeof a === 'object' && a.seriler && typeof a.seriler === 'object' ? a.seriler : {};
+    const o = (seriler[seri] || {})[kod];
+    if (o === 'K' || o === 'M' || o === '-') return o;
+    return _temel.has(kod) || (_ek[seri] && _ek[seri].has(kod)) ? 'K' : 'M';
+  }
+  function formSeri(f) {
+    const id = String(f.model_id || '');
+    const s = D.kurallar.modeller[id] || (/^kbn-[12]b-[ep]-\d+$/.test(id) ? 'KBN' : '');
+    if (s) return s;
+    const ilk = String(f.model_label || '').replace(/^Proje:\s*/i, '').trim().split(/\s+/)[0].toLocaleUpperCase('tr-TR');
+    return D.kurallar.seriler.includes(ilk) ? ilk : 'DİĞER';
+  }
+  function formAnaliz(f) {
+    const seri = formSeri(f), rows = f.rows || [];
+    const kisiAl = kod => {
+      const r = rows.find(x => x && String(x[0] || '').trim().toUpperCase() === kod);
+      const ad = r ? String(r[3] == null ? '' : r[3]).replace(/\s+/g, ' ').trim() : '';
+      return { ad, anahtar: kisiAnahtar(ad) };
+    };
+    const kisi = { K: kisiAl('K9011'), M: kisiAl('K9012') };
+    const hatalar = [];
+    rows.forEach(r => {
+      if (!r || r[6] !== 1 || !r[0] || String(r[7] || '').toUpperCase().trim() !== 'T') return;
+      if (!hayirMi(r)) return;
+      const kod = String(r[0]).trim(), rol = sorumlu(seri, kod);
+      hatalar.push({
+        kod, aciklama: String(r[1] || '').trim(), grup: String(r[2] || '').trim(), not: String(r[4] || '').trim(),
+        rol, kisi: rol === '-' ? '' : kisi[rol].anahtar, giderildi: giderildiMi(r)
+      });
+    });
+    return { seri, kisi, hatalar };
+  }
+
+  // ═══ Uygulama durumu ═══
+  const D = {
+    kurallar: lsJson(LS.kurallar), kxAyar: lsJson(LS.kxAyar) || {}, ekipAyar: lsJson(LS.ekipAyar) || {},
+    duz: new Map((lsJson(LS.duz) || []).map(d => [d.form_id + '|' + d.kod, d])),
+    formlar: [], analiz: [], hatalar: [], kisiler: new Map(), uyeler: null,
+    kurulumEksik: false, cevrimdisi: false, hata: '', yukleniyor: false, hazir: false, sonYenileme: 0,
+    yeniler: new Set(), gorulenKur: false
+  };
+  let MOD = 'giris';     // 'giris' | 'ekip' | 'yonetici'
+  let SEKME = 'acik';    // kişi sayfasında: 'acik' | 'duzelttim' | 'giderildi'
+
+  const maddeAnahtar = h => h.formId + '|' + h.kod;
+  function maddeDurum(h) {
+    if (h.giderildi) return 'giderildi';
+    const d = D.duz.get(maddeAnahtar(h));
+    return d && d.durum === 'duzeltildi' ? 'duzelttim' : 'acik';
+  }
+  function baslangicGunu() { const b = D.ekipAyar.baslangic; return b && b.gun ? String(b.gun) : ''; }
+  const donemde = h => { const b = baslangicGunu(); return !b || (h.gun && h.gun >= b); };
+
+  function personelListesi() {
+    const d = (D.kurallar && D.kurallar.personel) || {}, s = D.kxAyar.personel || {};
+    return {
+      kaynakcilar: Array.isArray(s.kaynakcilar) ? s.kaynakcilar : (d.kaynakcilar || []),
+      montajcilar: Array.isArray(s.montajcilar) ? s.montajcilar : (d.montajcilar || [])
+    };
+  }
+  function hesapla() {
+    if (!D.kurallar) return;
+    kurallariHazirla();
+    const hatalar = [], kisiler = new Map();
+    const ekle = (ad, rol, listede) => {
+      const a = kisiAnahtar(ad); if (!a) return;
+      let k = kisiler.get(a);
+      if (!k) kisiler.set(a, k = { anahtar: a, ad: '', roller: new Set(), yazim: new Map(), listede: false });
+      if (rol) k.roller.add(rol);
+      const temiz = String(ad).replace(/\s+/g, ' ').trim();
+      if (listede && !k.listede) { k.listede = true; k.ad = temiz; }
+      k.yazim.set(temiz, (k.yazim.get(temiz) || 0) + 1);
+    };
+    const p = personelListesi();
+    p.kaynakcilar.forEach(ad => ekle(ad, 'K', true));
+    p.montajcilar.forEach(ad => ekle(ad, 'M', true));
+    D.formlar.forEach(f => {
+      const a = formAnaliz(f), gun = trGun(f.saved_at || f.updated_at);
+      if (a.kisi.K.ad) ekle(a.kisi.K.ad, 'K');
+      if (a.kisi.M.ad) ekle(a.kisi.M.ad, 'M');
+      a.hatalar.forEach(h => hatalar.push(Object.assign(h, {
+        formId: f.id, formAd: f.name || 'Adsız form', model: f.model_label || '', seri: a.seri,
+        tarih: f.saved_at || f.updated_at, gun, kisiAd: h.kisi ? (h.rol === 'K' ? a.kisi.K.ad : a.kisi.M.ad) : ''
+      })));
+    });
+    (D.uyeler || []).forEach(u => ekle(u.ad, null));
+    kisiler.forEach(k => { if (!k.ad) k.ad = [...k.yazim.entries()].sort((x, y) => y[1] - x[1])[0][0]; });
+    hatalar.sort((x, y) => String(y.tarih).localeCompare(String(x.tarih)) || x.formId.localeCompare(y.formId) || x.kod.localeCompare(y.kod));
+    D.hatalar = hatalar;
+    D.kisiler = kisiler;
+  }
+  function sayilar(anahtar) {
+    const s = { acik: 0, duzelttim: 0, giderildi: 0 };
+    D.hatalar.forEach(h => { if (h.kisi === anahtar && donemde(h)) s[maddeDurum(h)]++; });
+    return s;
+  }
+  // YENİ etiketi: bu telefonda daha önce görülmemiş maddeler. İlk açılışta hiçbir madde yeni sayılmaz.
+  function yenileriBelirle() {
+    if (MOD !== 'ekip' || !OTURUM) return;
+    const anahtar = LS.gorulen + OTURUM.anahtar;
+    const simdi = D.hatalar.filter(h => h.kisi === OTURUM.anahtar).map(maddeAnahtar);
+    const eski = lsJson(anahtar);
+    if (eski) {
+      const gorulen = new Set(eski);
+      simdi.forEach(x => { if (!gorulen.has(x)) D.yeniler.add(x); });
+    }
+    lsYaz(anahtar, [...new Set((eski || []).concat(simdi))].slice(-4000));
+  }
+
+  // ═══ Veri yenileme ═══
+  async function yenile(zorla) {
+    if (D.yukleniyor) return;
+    D.yukleniyor = true; ustCiz();
+    try {
+      const [kur, kx, eAyar, duz, es, uy] = await Promise.allSettled([
+        kurallariYukle(zorla),
+        sb('kx_ayarlar?select=anahtar,deger&anahtar=in.(sorumluluk,personel)'),
+        sb('ekip_ayarlar?select=anahtar,deger'),
+        sbHepsi('ekip_duzeltmeler?select=form_id,kod,anahtar,ad,durum,notu,foto_var,tarih,red_notu,red_tarih', 'form_id.asc,kod.asc'),
+        formlariEsitle(),
+        MOD === 'yonetici' ? rpc('ekip_yonetici_uyeler', {}, { yonetici: true }) : Promise.resolve(null)
+      ]);
+      if (kur.status === 'fulfilled') D.kurallar = kur.value;
+      if (kx.status === 'fulfilled') {
+        D.kxAyar = {}; (kx.value || []).forEach(r => { D.kxAyar[r.anahtar] = r.deger; }); lsYaz(LS.kxAyar, D.kxAyar);
+      }
+      D.kurulumEksik = [eAyar, duz].some(x => x.status === 'rejected' && kurulumHatasi(x.reason))
+        || (uy.status === 'rejected' && kurulumHatasi(uy.reason));
+      if (eAyar.status === 'fulfilled') {
+        D.ekipAyar = {}; (eAyar.value || []).forEach(r => { D.ekipAyar[r.anahtar] = r.deger; }); lsYaz(LS.ekipAyar, D.ekipAyar);
+      }
+      if (duz.status === 'fulfilled') {
+        D.duz = new Map((duz.value || []).map(d => [d.form_id + '|' + d.kod, d])); lsYaz(LS.duz, duz.value || []);
+      }
+      if (uy.status === 'fulfilled') D.uyeler = uy.value;
+      else if (uy.status === 'rejected' && uy.reason instanceof SbHata && (uy.reason.durum === 401 || uy.reason.durum === 403) && !kurulumHatasi(uy.reason)) {
+        toast('Yönetici oturumunun süresi doldu, tekrar giriş yapın', 4000);
+        yoneticiCikis(true);
+        return;
+      }
+      D.cevrimdisi = [kx, es, duz].some(x => x.status === 'rejected' && agHatasi(x.reason));
+      D.formlar = await idbIs('readonly', st => st.getAll());
+      if (!D.kurallar) throw (kur.reason || new Error('KaliteX kuralları okunamadı'));
+      hesapla();
+      yenileriBelirle();
+      D.hata = '';
+      D.hazir = true;
+      D.sonYenileme = Date.now();
+    } catch (e) {
+      D.hata = agHatasi(e) ? 'İnternet bağlantısı yok.' : ('Veriler okunamadı: ' + (e.message || e));
+      if (D.formlar.length && D.kurallar) { hesapla(); D.hazir = true; }
+    } finally {
+      D.yukleniyor = false;
+      ciz();
+    }
+  }
+
+  // ═══ Çizim ═══
+  const IKON_YENILE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+  function ustCiz() {
+    const u = $('#ust');
+    let sag = '';
+    if (MOD !== 'giris') {
+      sag += `<button class="ust-btn${D.yukleniyor ? ' donuyor' : ''}" data-is="yenile" aria-label="Yenile">${IKON_YENILE}</button>`;
+      if (MOD === 'ekip' && OTURUM) sag += `<button class="ust-btn" data-is="menu-ekip"><span class="ust-ad">${esc(ilkAd(OTURUM.ad))}</span> ▾</button>`;
+      if (MOD === 'yonetici') sag += `<button class="ust-btn" data-is="git" data-hash="ayarlar">Yönetici ▾</button>`;
+    }
+    u.innerHTML = `<div class="marka"><b>DOLFIN</b><span>KaliteX Ekip</span></div><div class="bos"></div>${sag}`;
+  }
+  function seritler() {
+    let s = '';
+    if (D.cevrimdisi || D.hata) s += `<div class="serit uyari">⚠️ <div>${esc(D.hata || 'İnternet bağlantısı yok.')} ${D.sonYenileme ? 'Son güncelleme: ' + esc(tarihSaat(D.sonYenileme)) : 'Kayıtlı bilgiler gösteriliyor.'}</div></div>`;
+    if (D.kurulumEksik && MOD === 'yonetici') s += `<div class="serit hata">🛠️ <div><b>Kurulum tamamlanmamış.</b> Supabase → SQL Editor'de <b>supabase-ekip.sql</b> dosyasını bir kez çalıştırın. O zamana kadar PIN verilemez.</div></div>`;
+    return s;
+  }
+  function ciz() {
+    ustCiz();
+    const s = $('#sayfa');
+    if (MOD === 'giris') return girisCiz();
+    if (!D.hazir) { s.innerHTML = seritler() + `<div class="yukleniyor">${D.yukleniyor ? 'Yükleniyor…' : esc(D.hata || 'Yükleniyor…')}</div>`; return; }
+    const h = location.hash.replace(/^#\/?/, '');
+    if (MOD === 'yonetici') {
+      if (h.startsWith('kisi/')) { let a = h.slice(5); try { a = decodeURIComponent(a); } catch (e) { /* bozuk adres */ } return kisiSayfasi(a, true); }
+      return yoneticiSayfasi(['bekleyen', 'atanamayan', 'ayarlar'].includes(h) ? h : 'ekip');
+    }
+    return kisiSayfasi(OTURUM.anahtar, false);
+  }
+
+  // ── Kişi sayfası (ekip üyesinin kendi sayfası ya da yöneticinin baktığı sayfa) ──
+  function kisiSayfasi(anahtar, yon) {
+    const k = D.kisiler.get(anahtar) || { anahtar, ad: OTURUM && OTURUM.anahtar === anahtar ? OTURUM.ad : anahtar, roller: new Set() };
+    const s = sayilar(anahtar);
+    const liste = D.hatalar.filter(h => h.kisi === anahtar && donemde(h) && maddeDurum(h) === SEKME);
+    const formlar = new Map();
+    liste.forEach(h => { if (!formlar.has(h.formId)) formlar.set(h.formId, []); formlar.get(h.formId).push(h); });
+    const sekme = (ad, baslik, sinif) => `<button class="sekme ${sinif}${SEKME === ad ? ' on' : ''}" data-is="sekme" data-sekme="${ad}"><b>${s[ad]}</b><span>${baslik}</span></button>`;
+    let ust = '';
+    if (yon) {
+      const u = (D.uyeler || []).find(x => x.anahtar === anahtar);
+      ust = `<button class="geri" data-is="git" data-hash="">‹ Ekip</button>
+        <h1 class="baslik">${esc(k.ad)}</h1>
+        <div class="kisi-ust">${rolEtiketleri(k)}${uyeEtiketi(u)}</div>
+        <div class="satir-btn">
+          <button class="btn koyu kucuk" data-is="pin" data-anahtar="${esc(anahtar)}">${u && u.pin_var ? 'PIN değiştir' : 'PIN ver'}</button>
+          ${u ? `<button class="btn ikincil kucuk" data-is="aktif" data-anahtar="${esc(anahtar)}" data-aktif="${u.aktif ? '0' : '1'}">${u.aktif ? 'Kapat' : 'Aç'}</button>` : ''}
+        </div>`;
+    } else {
+      const yeniSayi = D.hatalar.filter(h => h.kisi === anahtar && donemde(h) && maddeDurum(h) === 'acik' && D.yeniler.has(maddeAnahtar(h))).length;
+      ust = `<h1 class="baslik">Merhaba, ${esc(ilkAd(k.ad))}</h1>
+        <p class="altbaslik">${s.acik ? `Düzeltmeniz gereken <b>${s.acik}</b> madde var${yeniSayi ? ` · <b style="color:var(--kirmizi)">${yeniSayi} yeni</b>` : ''}.` : 'Açık maddeniz yok.'}</p>`;
+    }
+    const bos = {
+      acik: ['👏', 'Açık madde yok', 'Kalite kontrolde size yazılan yeni bir HAYIR olursa burada görünür.'],
+      duzelttim: ['🕓', 'Kalite kontrolü bekleyen yok', '"Düzelttim" dediğiniz maddeler kalite tekrar bakana kadar burada durur.'],
+      giderildi: ['✅', 'Henüz giderilen yok', 'Kalite EVET\'e çevirdiğinde madde buraya geçer.']
+    }[SEKME];
+    $('#sayfa').innerHTML = seritler() + ust + `
+      <div class="sekmeler" style="--n:3">${sekme('acik', 'Açık', 'k-acik')}${sekme('duzelttim', 'Düzelttim', 'k-duz')}${sekme('giderildi', 'Giderildi', 'k-gid')}</div>
+      ${formlar.size ? [...formlar.values()].map(hs => formKarti(hs, { ekip: !yon, yonetici: yon })).join('')
+        : `<div class="bos-durum"><div class="ikon">${bos[0]}</div><b>${bos[1]}</b>${bos[2]}</div>`}
+      ${baslangicGunu() ? `<p class="ipucu" style="text-align:center">${esc(gunYaz(baslangicGunu()))} ve sonrasında kontrol edilen makineler gösterilir.</p>` : ''}`;
+  }
+  function rolEtiketleri(k) {
+    return (k.roller.has('K') ? '<span class="etiket k">🔥 Kaynakçı</span>' : '') + (k.roller.has('M') ? '<span class="etiket m">🔧 Montajcı</span>' : '');
+  }
+  function uyeEtiketi(u) {
+    if (!u || !u.pin_var) return '<span class="etiket turuncu">PIN yok</span>';
+    if (!u.aktif) return '<span class="etiket gri">Kapalı</span>';
+    if (u.kilitli) return '<span class="etiket kirmizi">Kilitli (5 yanlış PIN)</span>';
+    return `<span class="etiket yesil">PIN var · son giriş ${esc(onceYaz(u.son_giris))}</span>`;
+  }
+  function formKarti(hs, ctx) {
+    const h0 = hs[0];
+    return `<section class="kart">
+      <div class="kart-ust"><div class="metin"><h3>${esc(h0.formAd)}</h3><div class="alt">${esc(h0.model)} · ${esc(gunYaz(h0.gun))}</div></div></div>
+      ${hs.map(h => maddeHtml(h, ctx)).join('')}
+    </section>`;
+  }
+  function maddeHtml(h, ctx) {
+    const d = D.duz.get(maddeAnahtar(h)), durum = maddeDurum(h);
+    const yeni = ctx.ekip && durum === 'acik' && D.yeniler.has(maddeAnahtar(h));
+    const veri = `data-form="${esc(h.formId)}" data-kod="${esc(h.kod)}"`;
+    let alt = '';
+    if (ctx.kisiAdi && h.kisiAd && durum !== 'duzelttim') alt += `<div class="ipucu">👤 ${esc(h.kisiAd)}</div>`; // düzelttim kutusu adı zaten yazar
+    if (!h.kisi && h.rol !== '-') alt += `<div class="ipucu">⚠️ Formda ${h.rol === 'K' ? 'kaynakçı' : 'montajcı'} seçilmemiş</div>`;
+    if (durum === 'acik') {
+      if (d && d.durum === 'reddedildi') {
+        alt += `<div class="kutu red"><b>Kalite düzeltmeyi kabul etmedi</b>${d.red_notu ? `<div class="icnot">${esc(d.red_notu)}</div>` : ''}<small>${esc(tarihSaat(d.red_tarih))}</small></div>`;
+      }
+      if (ctx.ekip) alt += `<button class="btn yesil tam" data-is="duzelttim" ${veri}>✓ Düzelttim</button>`;
+    } else if (durum === 'duzelttim') {
+      alt += `<div class="kutu duz"><b>✓ ${ctx.ekip ? 'Düzelttim' : esc(d.ad) + ' düzelttim dedi'}</b><small>${esc(tarihSaat(d.tarih))}</small>
+        ${d.notu ? `<div class="icnot">${esc(d.notu)}</div>` : ''}
+        ${d.foto_var ? `<button class="bag" data-is="foto" ${veri}>📷 Fotoğrafı gör</button>` : ''}</div>`;
+      if (ctx.ekip) alt += `<button class="btn ikincil tam kucuk" data-is="gerial" ${veri}>Geri al</button><div class="ipucu">Kalite tekrar kontrol edince madde "Giderildi"ye geçer.</div>`;
+      if (ctx.yonetici) alt += `<button class="btn tehlike tam kucuk" data-is="reddet" ${veri}>Kabul etmedim</button><div class="ipucu">Kabul etmek için KaliteX'te maddeyi EVET yapın; madde "Giderildi"ye geçer.</div>`;
+    } else {
+      alt += `<div class="kutu gid">✓ Giderildi — kalite EVET'e çevirdi${d ? `<small>Düzelttim: ${esc(tarihSaat(d.tarih))}</small>` : ''}</div>`;
+    }
+    return `<div class="madde${yeni ? ' yeni' : ''}">
+      <div class="madde-bas"><span class="kod">${esc(h.kod)}${h.grup ? ' · ' + esc(h.grup) : ''}</span>
+        ${h.rol === 'K' ? '<span class="etiket k">🔥 Kaynak</span>' : '<span class="etiket m">🔧 Montaj</span>'}
+        ${yeni ? '<span class="etiket yeni">YENİ</span>' : ''}</div>
+      <div class="ad">${esc(h.aciklama)}</div>
+      ${h.not ? `<div class="not"><small>Kalite notu</small>${esc(h.not)}</div>` : ''}
+      ${alt}
+    </div>`;
+  }
+
+  // ── Yönetici ──
+  function yoneticiSayfasi(sekme) {
+    const bekleyen = D.hatalar.filter(h => donemde(h) && maddeDurum(h) === 'duzelttim');
+    const atanamayan = D.hatalar.filter(h => donemde(h) && !h.kisi && h.rol !== '-' && !h.giderildi);
+    const sk = (ad, baslik, sayi) => `<button class="sekme duz-sekme${sekme === ad ? ' on' : ''}" data-is="git" data-hash="${ad === 'ekip' ? '' : ad}"><span>${baslik}${sayi != null ? ` <b style="font-size:14px">${sayi}</b>` : ''}</span></button>`;
+    let ic = '';
+    if (sekme === 'ekip') ic = ekipListesi();
+    else if (sekme === 'bekleyen') {
+      bekleyen.sort((a, b) => String((D.duz.get(maddeAnahtar(b)) || {}).tarih).localeCompare(String((D.duz.get(maddeAnahtar(a)) || {}).tarih)));
+      ic = `<p class="altbaslik">Ekibin "Düzelttim" dediği, kalitenin henüz tekrar bakmadığı maddeler. Makineye bakıp KaliteX'te EVET yapın ya da burada "Kabul etmedim" deyin.</p>`
+        + (bekleyen.length ? gruplu(bekleyen, { yonetici: true, kisiAdi: true }) : `<div class="bos-durum"><div class="ikon">🕓</div><b>Bekleyen düzeltme yok</b></div>`);
+    } else if (sekme === 'atanamayan') {
+      ic = `<p class="altbaslik">Formunda kaynakçı ya da montajcı seçilmediği (ya da "Bilinmiyor" seçildiği) için kimsenin sayfasına düşmeyen açık maddeler. KaliteX'te formu açıp kişiyi seçince burada kaybolur.</p>`
+        + (atanamayan.length ? gruplu(atanamayan, {}) : `<div class="bos-durum"><div class="ikon">👍</div><b>Kişisi belli olmayan madde yok</b></div>`);
+    } else ic = ayarlarSayfasi();
+    $('#sayfa').innerHTML = seritler() + `
+      <div class="sekmeler" style="--n:4">${sk('ekip', 'Ekip')}${sk('bekleyen', 'Bekleyen', bekleyen.length)}${sk('atanamayan', 'Kişisiz', atanamayan.length)}${sk('ayarlar', 'Ayarlar')}</div>
+      ${ic}`;
+  }
+  function gruplu(liste, ctx) {
+    const formlar = new Map();
+    liste.forEach(h => { if (!formlar.has(h.formId)) formlar.set(h.formId, []); formlar.get(h.formId).push(h); });
+    return [...formlar.values()].map(hs => formKarti(hs, ctx)).join('');
+  }
+  function ekipListesi() {
+    const kisiler = [...D.kisiler.values()].map(k => Object.assign({ s: sayilar(k.anahtar), u: (D.uyeler || []).find(x => x.anahtar === k.anahtar) }, k));
+    kisiler.sort((a, b) => b.s.acik - a.s.acik || a.ad.localeCompare(b.ad, 'tr'));
+    const t = kisiler.reduce((o, k) => { o.acik += k.s.acik; o.duz += k.s.duzelttim; o.gid += k.s.giderildi; return o; }, { acik: 0, duz: 0, gid: 0 });
+    const pinsiz = kisiler.filter(k => !k.u || !k.u.pin_var).length;
+    return `
+      <div class="ozet"><div><b style="color:var(--kirmizi)">${t.acik}</b><span>Açık</span></div><div><b style="color:var(--yesil)">${t.duz}</b><span>Düzelttim</span></div><div><b>${t.gid}</b><span>Giderildi</span></div></div>
+      ${pinsiz && !D.kurulumEksik ? `<div class="serit bilgi">🔑 <div>${pinsiz} kişinin PIN'i yok. Kişiye dokunup <b>PIN ver</b> deyin, PIN'i kişiye söyleyin. Telefonuna uygulamayı kurup adını seçerek girer.</div></div>` : ''}
+      <section class="kart">${kisiler.map(k => `
+        <button class="kisi" data-is="kisi" data-anahtar="${esc(k.anahtar)}">
+          <div class="metin"><div class="ad">${esc(k.ad)} ${rolEtiketleri(k)}</div>
+            <div class="sayilar"><b class="${k.s.acik ? 'kir' : ''}">${k.s.acik}</b> açık · <b>${k.s.duzelttim}</b> düzelttim · <b>${k.s.giderildi}</b> giderildi</div>
+            <div style="margin-top:4px">${uyeEtiketi(k.u)}</div></div>
+          <span class="ok">›</span>
+        </button>`).join('') || '<div class="bos-durum">KaliteX\'te personel bulunamadı.</div>'}
+      </section>
+      <p class="ipucu">Liste KaliteX'teki personel listesinden ve formlarda seçilen kaynakçı / montajcılardan gelir. Yeni kişi eklemek için KaliteX → Ayarlar → Personel listesine ekleyin; burada kendiliğinden görünür.</p>`;
+  }
+  function ayarlarSayfasi() {
+    const b = baslangicGunu();
+    return `
+      <section class="kart" style="padding:14px">
+        <h3 style="margin:0 0 4px;font-size:16px">Ekip sayfalarına düşen makineler</h3>
+        <p class="ipucu" style="margin-top:0">Eski formlardaki HAYIR'lar ekibin sayfasını doldurmasın diye bir başlangıç günü seçebilirsiniz. O günden önce kontrol edilen makineler ekip sayfalarında görünmez.</p>
+        <label class="secim"><input type="checkbox" id="bas-tumu" ${b ? '' : 'checked'}> Bütün formlar</label>
+        <label class="alan"><span>Başlangıç günü</span><input type="date" id="bas-gun" value="${esc(b)}" ${b ? '' : 'disabled'}></label>
+        <button class="btn koyu tam" data-is="baslangic-kaydet" ${D.kurulumEksik ? 'disabled' : ''}>Kaydet</button>
+      </section>
+      <section class="kart" style="padding:14px">
+        <h3 style="margin:0 0 4px;font-size:16px">Yönetici</h3>
+        <p class="ipucu" style="margin-top:0">${esc((YONETICI && YONETICI.email) || '')} · ${esc(EKIP_SURUM)}</p>
+        <button class="btn ikincil tam" data-is="yonetici-cikis">Yönetici çıkışı</button>
+      </section>`;
+  }
+
+  // ── Giriş ──
+  let _giris = { liste: null, hata: '', secili: null, pin: '', mesaj: '', mesgul: false };
+  async function girisCiz(tazele) {
+    ustCiz();
+    const s = $('#sayfa');
+    if (_giris.liste === null || tazele) {
+      s.innerHTML = `<div class="yukleniyor">Yükleniyor…</div>`;
+      try { _giris.liste = await rpc('ekip_liste'); _giris.hata = ''; }
+      catch (e) { _giris.liste = []; _giris.hata = kurulumHatasi(e) ? 'kurulum' : agHatasi(e) ? 'ag' : 'diger'; }
+    }
+    if (_giris.secili) return pinCiz();
+    const g = _giris;
+    s.innerHTML = `<div class="giris">
+      <div class="logo"><img src="icon-192.png" alt=""><div><b>KaliteX Ekip</b><span>Kalite kontrolde size yazılan maddeler</span></div></div>
+      ${g.hata === 'ag' ? `<div class="serit uyari">⚠️ <div>İnternet bağlantısı yok. Bağlanınca <button class="bag" data-is="giris-tazele">tekrar deneyin</button>.</div></div>` : ''}
+      ${g.hata === 'kurulum' ? `<div class="serit hata">🛠️ <div>Uygulama henüz kurulmadı. Kalite biriminin kurulumu tamamlaması gerekiyor.</div></div>` : ''}
+      ${g.hata === 'diger' ? `<div class="serit hata">⚠️ <div>Liste okunamadı. <button class="bag" data-is="giris-tazele">Tekrar deneyin</button>.</div></div>` : ''}
+      ${!g.hata && !g.liste.length ? `<div class="serit bilgi">🔑 <div>Henüz kimseye PIN verilmemiş. Kalite birimi PIN verince adınız burada görünür. <button class="bag" data-is="giris-tazele">Yenile</button></div></div>` : ''}
+      ${g.liste.length ? `<p class="altbaslik" style="font-weight:700;color:var(--yazi)">Adınızı seçin</p>
+        <div class="adlar">${g.liste.map(x => `<button class="ad-btn" data-is="ad-sec" data-anahtar="${esc(x.anahtar)}">${esc(x.ad)}</button>`).join('')}</div>` : ''}
+      <button class="yonetici-bag" data-is="yonetici-giris">Yönetici girişi</button>
+    </div>`;
+  }
+  function pinCiz() {
+    const g = _giris, k = g.liste.find(x => x.anahtar === g.secili) || { ad: g.secili };
+    $('#sayfa').innerHTML = `<div class="giris">
+      <button class="geri" data-is="pin-geri">‹ Adlar</button>
+      <div class="pin-ad">${esc(k.ad)}</div>
+      <p class="altbaslik" style="text-align:center">4 haneli PIN'inizi girin</p>
+      <div class="pin-noktalar" id="pin-nokta">${[0, 1, 2, 3].map(i => `<i class="${i < g.pin.length ? 'dolu' : ''}"></i>`).join('')}</div>
+      <div class="pin-mesaj">${esc(g.mesaj)}</div>
+      <div class="tuslar">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(n => `<button class="tus" data-is="pin-tus" data-tus="${n}">${n}</button>`).join('')}
+        <button class="tus yazi" data-is="pin-geri">Vazgeç</button><button class="tus" data-is="pin-tus" data-tus="0">0</button><button class="tus yazi" data-is="pin-sil" aria-label="Sil">⌫</button></div>
+    </div>`;
+  }
+  async function pinTus(t) {
+    const g = _giris;
+    if (g.mesgul || g.pin.length >= 4) return;
+    g.pin += t; g.mesaj = '';
+    pinCiz();
+    if (g.pin.length < 4) return;
+    g.mesgul = true;
+    try {
+      const r = await rpc('ekip_giris', { p_anahtar: g.secili, p_pin: g.pin });
+      if (r && r.ok) {
+        OTURUM = { jeton: r.jeton, anahtar: r.anahtar, ad: r.ad };
+        lsYaz(LS.oturum, OTURUM);
+        _giris = { liste: null, hata: '', secili: null, pin: '', mesaj: '', mesgul: false };
+        MOD = 'ekip'; SEKME = 'acik'; D.yeniler = new Set();
+        location.hash = '';
+        ciz(); yenile();
+        return;
+      }
+      g.mesaj = !r ? 'Giriş yapılamadı' : r.hata === 'kilit' ? `Çok fazla yanlış deneme. ${r.dakika} dakika sonra tekrar deneyin.`
+        : r.hata === 'pin' ? `PIN yanlış.${r.kalan != null ? ' Kalan deneme: ' + r.kalan : ''}` : 'Bu ad için PIN tanımlı değil.';
+    } catch (e) {
+      g.mesaj = agHatasi(e) ? 'İnternet bağlantısı yok.' : 'Giriş yapılamadı.';
+    }
+    g.pin = ''; g.mesgul = false;
+    pinCiz();
+    const n = $('#pin-nokta'); if (n) { n.classList.add('salla'); setTimeout(() => n.classList.remove('salla'), 400); }
+  }
+
+  // ═══ Pencereler ═══
+  function pencereAc(html, kapaninca) {
+    const kok = $('#pencere-kok');
+    kok.innerHTML = `<div class="perde" data-perde="1"><div class="pencere" role="dialog" aria-modal="true">${html}</div></div>`;
+    kok.firstChild.addEventListener('click', e => { if (e.target.dataset.perde) pencereKapat(); });
+    _pencereKapaninca = kapaninca || null;
+  }
+  let _pencereKapaninca = null;
+  function pencereKapat() { $('#pencere-kok').innerHTML = ''; if (_pencereKapaninca) { const f = _pencereKapaninca; _pencereKapaninca = null; f(); } }
+  const bulMadde = (f, k) => D.hatalar.find(h => h.formId === f && h.kod === k);
+
+  // "Düzelttim": not + fotoğraf (isteğe bağlı)
+  let _duzFoto = null;
+  function duzelttimAc(formId, kod) {
+    const h = bulMadde(formId, kod); if (!h) return;
+    _duzFoto = null;
+    pencereAc(`
+      <h2>Düzelttim</h2>
+      <div class="alt"><b>${esc(h.kod)}</b> · ${esc(h.aciklama)}<br>${esc(h.formAd)}</div>
+      <label class="alan"><span>Not (isteğe bağlı)</span><textarea id="duz-not" maxlength="1000" placeholder="Ne yaptınız? Örn: cıvata değiştirildi"></textarea></label>
+      <input type="file" id="duz-dosya" accept="image/*" capture="environment" hidden>
+      <button class="btn ikincil tam" data-is="foto-sec">📷 Fotoğraf ekle (isteğe bağlı)</button>
+      <div id="duz-onizle"></div>
+      <div class="satir-btn" style="margin-top:14px">
+        <button class="btn ikincil" data-is="pencere-kapat">Vazgeç</button>
+        <button class="btn yesil" id="duz-kaydet" data-is="duz-kaydet" data-form="${esc(formId)}" data-kod="${esc(kod)}">Kaydet</button>
+      </div>`);
+    $('#duz-dosya').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      try { _duzFoto = await fotoKucult(f); onizleCiz(); } catch (er) { toast('Fotoğraf okunamadı', 3000); }
+    });
+  }
+  function onizleCiz() {
+    const k = $('#duz-onizle');
+    k.innerHTML = _duzFoto ? `<div class="foto-onizle"><img alt="Fotoğraf"><button data-is="foto-kaldir" aria-label="Kaldır">×</button></div>` : '';
+    if (_duzFoto) k.querySelector('img').src = _duzFoto;
+  }
+  async function fotoKucult(dosya) {
+    let kaynak;
+    try { kaynak = await createImageBitmap(dosya, { imageOrientation: 'from-image' }); }
+    catch (e) {
+      kaynak = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(dosya); });
+    }
+    for (const [kenar, kalite] of [[1280, 0.72], [1024, 0.62], [800, 0.55]]) {
+      const o = Math.min(1, kenar / Math.max(kaynak.width, kaynak.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(kaynak.width * o)); c.height = Math.max(1, Math.round(kaynak.height * o));
+      c.getContext('2d').drawImage(kaynak, 0, 0, c.width, c.height);
+      const url = c.toDataURL('image/jpeg', kalite);
+      if (url.length <= 600000) return url;
+    }
+    throw new Error('Fotoğraf çok büyük');
+  }
+  async function duzKaydet(formId, kod, btn) {
+    if (!OTURUM) return;
+    btn.disabled = true; btn.textContent = 'Kaydediliyor…';
+    try {
+      const r = await rpc('ekip_duzelttim', { p_jeton: OTURUM.jeton, p_form_id: formId, p_kod: kod, p_not: ($('#duz-not').value || '').trim() || null, p_foto: _duzFoto });
+      if (r && r.ok) {
+        D.duz.set(formId + '|' + kod, { form_id: formId, kod, anahtar: OTURUM.anahtar, ad: OTURUM.ad, durum: 'duzeltildi', notu: ($('#duz-not').value || '').trim() || null, foto_var: !!_duzFoto, tarih: new Date().toISOString() });
+        pencereKapat(); toast('✓ Kaydedildi. Kalite tekrar kontrol edecek.', 3200); ciz(); yenile();
+        return;
+      }
+      if (r && r.hata === 'oturum') { pencereKapat(); ekipCikis(true); toast('Oturumunuz kapandı. PIN ile tekrar girin.', 4000); return; }
+      toast(r && r.hata === 'baskasi' ? `Bu maddeyi ${r.ad} işaretlemiş` : r && r.hata === 'form' ? 'Form KaliteX\'te bulunamadı (silinmiş olabilir)' : 'Kaydedilemedi', 3800);
+    } catch (e) { toast(agHatasi(e) ? 'İnternet yok, kaydedilemedi' : 'Kaydedilemedi', 3500); }
+    btn.disabled = false; btn.textContent = 'Kaydet';
+  }
+  async function geriAl(formId, kod) {
+    if (!OTURUM || !confirm('"Düzelttim" işaretini geri alayım mı?')) return;
+    try {
+      const r = await rpc('ekip_geri_al', { p_jeton: OTURUM.jeton, p_form_id: formId, p_kod: kod });
+      if (r && r.hata === 'oturum') { ekipCikis(true); toast('Oturumunuz kapandı. PIN ile tekrar girin.', 4000); return; }
+      D.duz.delete(formId + '|' + kod); toast('Geri alındı'); ciz(); yenile();
+    } catch (e) { toast(agHatasi(e) ? 'İnternet yok' : 'Geri alınamadı', 3000); }
+  }
+  // Fotoğraf yalnızca yükleyen kişiye ve yöneticiye verilir (ekip_foto). Resim adresi sayfaya HTML olarak
+  // yazılmaz, doğrudan resmin kaynağı yapılır: sunucudaki veri ne olursa olsun kod olarak çalışamaz.
+  async function fotoGoster(formId, kod) {
+    try {
+      const yon = MOD === 'yonetici';
+      const foto = await rpc('ekip_foto', { p_jeton: !yon && OTURUM ? OTURUM.jeton : null, p_form_id: formId, p_kod: kod }, { yonetici: yon });
+      if (typeof foto !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(foto)) { toast('Fotoğraf bulunamadı'); return; }
+      const kok = $('#pencere-kok');
+      kok.innerHTML = `<div class="tam-foto" data-is="pencere-kapat"><img alt="Düzeltme fotoğrafı"></div>`;
+      kok.querySelector('img').src = foto;
+    } catch (e) { toast(agHatasi(e) ? 'İnternet yok' : 'Fotoğraf açılamadı', 3000); }
+  }
+  function reddetAc(formId, kod) {
+    const h = bulMadde(formId, kod), d = D.duz.get(formId + '|' + kod); if (!h || !d) return;
+    pencereAc(`
+      <h2>Kabul etmedim</h2>
+      <div class="alt"><b>${esc(h.kod)}</b> · ${esc(h.aciklama)}<br>${esc(h.formAd)} · ${esc(d.ad)}</div>
+      <label class="alan"><span>Neden? (kişi görür)</span><textarea id="red-not" maxlength="1000" placeholder="Örn: sol taraftaki cıvata hâlâ gevşek"></textarea></label>
+      <div class="satir-btn"><button class="btn ikincil" data-is="pencere-kapat">Vazgeç</button>
+        <button class="btn koyu" data-is="red-kaydet" data-form="${esc(formId)}" data-kod="${esc(kod)}">Kaydet</button></div>`);
+  }
+  async function redKaydet(formId, kod, btn) {
+    btn.disabled = true;
+    try {
+      const not = ($('#red-not').value || '').trim();
+      const r = await rpc('ekip_reddet', { p_form_id: formId, p_kod: kod, p_not: not || null }, { yonetici: true });
+      if (r && r.ok) {
+        const d = D.duz.get(formId + '|' + kod);
+        if (d) Object.assign(d, { durum: 'reddedildi', red_notu: not || null, red_tarih: new Date().toISOString() });
+        pencereKapat(); toast('Madde kişinin sayfasında yeniden açık'); ciz(); yenile();
+        return;
+      }
+      toast('Kaydedilemedi', 3000);
+    } catch (e) { toast(agHatasi(e) ? 'İnternet yok' : 'Kaydedilemedi', 3000); }
+    btn.disabled = false;
+  }
+  function pinAc(anahtar) {
+    const k = D.kisiler.get(anahtar); if (!k) return;
+    const oneri = String(Math.floor(1000 + Math.random() * 9000));
+    pencereAc(`
+      <h2>${esc(k.ad)} için PIN</h2>
+      <div class="alt">4 haneli bir PIN yazın ya da öneriyi kullanın. Kişi bu PIN'le kendi telefonundan girer. PIN değişince eski PIN'le açık telefonlardan çıkış yapılır.</div>
+      <label class="alan"><span>PIN</span><input type="tel" id="pin-yeni" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" value="${oneri}" autocomplete="off" style="font-size:28px;letter-spacing:.3em;text-align:center;font-weight:800"></label>
+      <div class="satir-btn"><button class="btn ikincil" data-is="pencere-kapat">Vazgeç</button>
+        <button class="btn koyu" data-is="pin-kaydet" data-anahtar="${esc(anahtar)}">Kaydet</button></div>`);
+  }
+  async function pinKaydet(anahtar, btn) {
+    const k = D.kisiler.get(anahtar), pin = ($('#pin-yeni').value || '').trim();
+    if (!/^[0-9]{4}$/.test(pin)) { toast('PIN 4 rakam olmalı'); return; }
+    btn.disabled = true;
+    try {
+      const r = await rpc('ekip_pin_ata', { p_anahtar: anahtar, p_ad: k.ad, p_pin: pin }, { yonetici: true });
+      if (r && r.ok) {
+        pencereAc(`<h2>PIN kaydedildi</h2><div class="alt">${esc(k.ad)} bu PIN'le girer. Kişiye söyleyin; PIN bir daha gösterilmez.</div>
+          <div class="pin-buyuk">${esc(pin)}</div><button class="btn koyu tam" data-is="pencere-kapat">Tamam</button>`);
+        yenile();
+        return;
+      }
+      toast('Kaydedilemedi', 3000);
+    } catch (e) { toast(kurulumHatasi(e) ? 'Önce supabase-ekip.sql çalıştırılmalı' : agHatasi(e) ? 'İnternet yok' : 'Kaydedilemedi', 3800); }
+    btn.disabled = false;
+  }
+  async function aktifYap(anahtar, aktif) {
+    const k = D.kisiler.get(anahtar);
+    if (!aktif && !confirm(`${k ? k.ad : anahtar} kapatılsın mı? Telefonundan çıkış yapılır, PIN'le giremez.`)) return;
+    try {
+      const r = await rpc('ekip_uye_aktif', { p_anahtar: anahtar, p_aktif: aktif }, { yonetici: true });
+      toast(r && r.ok ? (aktif ? 'Açıldı' : 'Kapatıldı') : 'Kaydedilemedi'); yenile();
+    } catch (e) { toast(agHatasi(e) ? 'İnternet yok' : 'Kaydedilemedi', 3000); }
+  }
+  async function baslangicKaydet(btn) {
+    const tumu = $('#bas-tumu').checked, gun = $('#bas-gun').value;
+    if (!tumu && !/^\d{4}-\d{2}-\d{2}$/.test(gun)) { toast('Bir gün seçin'); return; }
+    btn.disabled = true;
+    try {
+      const deger = { gun: tumu ? null : gun };
+      const r = await rpc('ekip_ayar_yaz', { p_anahtar: 'baslangic', p_deger: deger }, { yonetici: true });
+      if (r && r.ok) { D.ekipAyar.baslangic = deger; lsYaz(LS.ekipAyar, D.ekipAyar); toast('Kaydedildi'); ciz(); return; }
+      toast('Kaydedilemedi', 3000);
+    } catch (e) { toast(agHatasi(e) ? 'İnternet yok' : 'Kaydedilemedi', 3000); }
+    btn.disabled = false;
+  }
+  function ekipMenu() {
+    pencereAc(`<h2>${esc(OTURUM.ad)}</h2>
+      <div class="alt">Bu telefonda giriş yapılı. Telefonu başkası kullanacaksa çıkış yapın.</div>
+      <button class="btn ikincil tam" data-is="ekip-cikis" style="margin-top:8px">Çıkış yap</button>
+      <button class="btn ikincil tam" data-is="pencere-kapat" style="margin-top:8px">Kapat</button>
+      <p class="ipucu" style="text-align:center">${esc(EKIP_SURUM)}</p>`);
+  }
+
+  // ═══ Tıklamalar (tek dinleyici) ═══
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-is]'); if (!b) return;
+    const v = b.dataset, f = v.form, k = v.kod;
+    switch (v.is) {
+      case 'yenile': yenile(true); break;
+      case 'sekme': SEKME = v.sekme; ciz(); window.scrollTo({ top: 0 }); break;
+      case 'git': location.hash = v.hash ? '#/' + v.hash : '#/'; window.scrollTo({ top: 0 }); break;
+      case 'kisi': SEKME = 'acik'; location.hash = '#/kisi/' + encodeURIComponent(v.anahtar); window.scrollTo({ top: 0 }); break;
+      case 'duzelttim': duzelttimAc(f, k); break;
+      case 'duz-kaydet': duzKaydet(f, k, b); break;
+      case 'foto-sec': $('#duz-dosya').click(); break;
+      case 'foto-kaldir': _duzFoto = null; onizleCiz(); break;
+      case 'gerial': geriAl(f, k); break;
+      case 'foto': fotoGoster(f, k); break;
+      case 'reddet': reddetAc(f, k); break;
+      case 'red-kaydet': redKaydet(f, k, b); break;
+      case 'pin': pinAc(v.anahtar); break;
+      case 'pin-kaydet': pinKaydet(v.anahtar, b); break;
+      case 'aktif': aktifYap(v.anahtar, v.aktif === '1'); break;
+      case 'baslangic-kaydet': baslangicKaydet(b); break;
+      case 'pencere-kapat': pencereKapat(); break;
+      case 'menu-ekip': ekipMenu(); break;
+      case 'ekip-cikis': pencereKapat(); ekipCikis(false); break;
+      case 'yonetici-giris': yoneticiGiris(); break;
+      case 'yonetici-cikis': yoneticiCikis(false); break;
+      case 'giris-tazele': girisCiz(true); break;
+      case 'ad-sec': _giris.secili = v.anahtar; _giris.pin = ''; _giris.mesaj = ''; pinCiz(); break;
+      case 'pin-geri': _giris.secili = null; _giris.pin = ''; _giris.mesaj = ''; girisCiz(); break;
+      case 'pin-tus': pinTus(v.tus); break;
+      case 'pin-sil': if (!_giris.mesgul) { _giris.pin = _giris.pin.slice(0, -1); pinCiz(); } break;
+    }
+  });
+  document.addEventListener('change', e => {
+    if (e.target.id === 'bas-tumu') { const g = $('#bas-gun'); g.disabled = e.target.checked; if (!e.target.checked && !g.value) g.value = trGun(Date.now()); }
+  });
+  document.addEventListener('keydown', e => {
+    if (MOD === 'giris' && _giris.secili && !$('#pencere-kok').innerHTML) {
+      if (/^[0-9]$/.test(e.key)) pinTus(e.key);
+      else if (e.key === 'Backspace' && !_giris.mesgul) { _giris.pin = _giris.pin.slice(0, -1); pinCiz(); }
+    }
+    if (e.key === 'Escape' && $('#pencere-kok').innerHTML) pencereKapat();
+  });
+  window.addEventListener('hashchange', () => { pencereKapat(); ciz(); });
+  // Uygulamaya dönünce (telefonda başka uygulamadan gelince) yenile
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (MOD === 'giris') { if (!_giris.secili && !$('#pencere-kok').innerHTML) girisCiz(true); return; } // yeni PIN verilen adlar görünsün
+    if (Date.now() - D.sonYenileme > 30000) yenile();
+  });
+  setInterval(() => { if (document.visibilityState === 'visible' && MOD !== 'giris') yenile(); }, 3 * 60 * 1000);
+
+  // ═══ Açılış ═══
+  (async function basla() {
+    await yoneticiDonusu();
+    if (YONETICI && await yoneticiJeton()) MOD = 'yonetici';
+    else if (YONETICI) { YONETICI = null; lsYaz(LS.yonetici, null); }
+    if (MOD !== 'yonetici' && OTURUM) MOD = 'ekip';
+    if (MOD === 'giris') { ciz(); return; }
+    // Kayıtlı bilgilerle hemen göster, sonra tazele
+    try {
+      D.formlar = await idbIs('readonly', st => st.getAll());
+      if (D.kurallar && D.formlar.length) { hesapla(); D.hazir = true; }
+    } catch (e) { /* IndexedDB yok */ }
+    ciz();
+    if (MOD === 'ekip') await oturumDogrula();
+    if (MOD !== 'giris') yenile();
+  })();
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+  }
+  </script>
+</body>
+</html>
