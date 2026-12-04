@@ -58,6 +58,13 @@
 
     h1.baslik { font-size: 24px; font-weight: 800; margin: 4px 0 2px; color: var(--yazi); }
     .altbaslik { color: var(--gri); font-size: 14px; margin: 0 0 6px; }
+    /* Merhaba + KaliteX Görev bağlantısı (Görev'deki "KaliteX Ekip ↗" ile aynı görünüm) */
+    .selam { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; }
+    .selam > div { min-width: 0; }
+    .gorev-bag { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: var(--kirmizi-zemin);
+      color: var(--kirmizi-koyu); font-weight: 700; font-size: 13.5px; text-decoration: none; white-space: nowrap; margin-top: 2px; }
+    .gorev-bag:active { background: var(--kirmizi-acik); }
+    a.btn { text-decoration: none; }
 
     /* Sekmeler — KaliteX rapor sekmeleri: beyaz kutu, seçili sekme kırmızı */
     .sekmeler { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 4px; background: #fff; border: 1px solid var(--cizgi); padding: 4px;
@@ -204,10 +211,11 @@
   // Ekip maddeleri yalnızca GÖRÜR, hiçbir madde hakkında bir şey yazmaz. Madde, kalite makineyi kontrol edip
   // KaliteX'te HAYIR'ı EVET'e çevirince "Giderildi" olur (KaliteX kxGiderildi ile aynı: giderildiMi).
   // ═══════════════════════════════════════════════════════════════════════════
-  const EKIP_SURUM = 'kalitex-ekip-v3'; // sw.js içindeki CACHE ile AYNI olmalı
+  const EKIP_SURUM = 'kalitex-ekip-v4'; // sw.js içindeki CACHE ile AYNI olmalı
   const SB_URL = 'https://rhrhueocmcjtntkyyack.supabase.co';
   const SB_KEY = 'sb_publishable_T0ZpujhmI_kBuuT4M6U1Gw_BCdweMf-'; // KaliteX'teki herkese açık (publishable) anahtarın aynısı
   const KALITEX_HTML = '/KaliteX/kalite.html';
+  const GOREV_ADRES = '/kalitex-gorev/'; // KaliteX Görev: ekip aynı PIN'le girer (ayrı uygulama, aynı site)
   const KURAL_YENILE_MS = 6 * 3600 * 1000;
   const LS = {
     oturum: 'kxe_oturum', yonetici: 'kxe_yonetici', kurallar: 'kxe_kurallar', kxAyar: 'kxe_kx_ayar',
@@ -666,8 +674,9 @@
         </div>`;
     } else {
       const yeniSayi = D.hatalar.filter(h => h.kisi === anahtar && donemde(h) && maddeDurum(h) === 'acik' && D.yeniler.has(maddeAnahtar(h))).length;
-      ust = `<h1 class="baslik">Merhaba, ${esc(ilkAd(k.ad))}</h1>
-        <p class="altbaslik">${s.acik ? `Düzeltmeniz gereken <b>${s.acik}</b> madde var${yeniSayi ? ` · <b style="color:var(--kirmizi)">${yeniSayi} yeni</b>` : ''}.` : 'Açık maddeniz yok.'}</p>`;
+      ust = `<div class="selam"><div><h1 class="baslik">Merhaba, ${esc(ilkAd(k.ad))}</h1>
+        <p class="altbaslik">${s.acik ? `Düzeltmeniz gereken <b>${s.acik}</b> madde var${yeniSayi ? ` · <b style="color:var(--kirmizi)">${yeniSayi} yeni</b>` : ''}.` : 'Açık maddeniz yok.'}</p></div>
+        <a class="gorev-bag" href="${GOREV_ADRES}" target="_blank" rel="noopener">Görevlerim ↗</a></div>`;
     }
     const bos = {
       acik: ['👏', 'Açık madde yok', 'Kalite kontrolde size yazılan yeni bir HAYIR olursa burada görünür.'],
@@ -762,6 +771,7 @@
       <section class="kart" style="padding:14px">
         <h3 style="margin:0 0 4px;font-size:16px">Yönetici</h3>
         <p class="ipucu" style="margin-top:0">${esc((YONETICI && YONETICI.email) || '')} · ${esc(EKIP_SURUM)}</p>
+        <a class="btn ikincil tam" href="${GOREV_ADRES}" target="_blank" rel="noopener" style="margin-bottom:8px">KaliteX Görev'i aç ↗ <em style="font-style:normal;font-weight:600;color:var(--gri)">görev ver</em></a>
         <button class="btn ikincil tam" data-is="yonetici-cikis">Yönetici çıkışı</button>
       </section>`;
   }
@@ -887,6 +897,7 @@
   function ekipMenu() {
     pencereAc(`<h2>${esc(OTURUM.ad)}</h2>
       <div class="alt">Bu telefonda giriş yapılı. Telefonu başkası kullanacaksa çıkış yapın.</div>
+      <a class="btn ikincil tam" href="${GOREV_ADRES}" target="_blank" rel="noopener" style="margin-top:8px">KaliteX Görev'i aç ↗</a>
       <button class="btn ikincil tam" data-is="ekip-cikis" style="margin-top:8px">Çıkış yap</button>
       <button class="btn ikincil tam" data-is="pencere-kapat" style="margin-top:8px">Kapat</button>
       <p class="ipucu" style="text-align:center">${esc(EKIP_SURUM)}</p>`);
